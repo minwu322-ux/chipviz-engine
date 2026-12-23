@@ -298,9 +298,20 @@ export function App(): React.JSX.Element {
                   Cell
                 </span>
                 <span>
-                  <i className="legend-wire" />
-                  Signal
+                  <i className="legend-wire" style={{ background: '#38bdf8' }} />
+                  M1
                 </span>
+                <span>
+                  <i className="legend-wire" style={{ background: '#f59e0b' }} />
+                  M2
+                </span>
+                <span>
+                  <i className="legend-wire" style={{ background: '#a78bfa' }} />
+                  M3
+                </span>
+                <button className="icon-button" style={{ padding: '2px 7px', fontSize: 11 }} onClick={() => setZoom((z) => Math.max(0.6, +(z - 0.15).toFixed(2)))}>−</button>
+                <button className="icon-button" style={{ padding: '2px 7px', fontSize: 11 }} onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); }}>{Math.round(zoom * 100)}%</button>
+                <button className="icon-button" style={{ padding: '2px 7px', fontSize: 11 }} onClick={() => setZoom((z) => Math.min(2, +(z + 0.15).toFixed(2)))}>+</button>
               </div>
             </div>
             <div
@@ -407,7 +418,7 @@ export function App(): React.JSX.Element {
                                 showCritical && routeIndex === timing.criticalNetIndex
                                   ? '#fb7185'
                                   : hoveredNet === null || hoveredNet === routeIndex
-                                    ? '#45c4cc'
+                                    ? (['#38bdf8', '#f59e0b', '#a78bfa'][layer] ?? '#45c4cc')
                                     : '#64748b'
                               }
                               strokeOpacity={
@@ -503,7 +514,13 @@ export function App(): React.JSX.Element {
               </svg>
             </div>
             <div className="iteration">
-              <span>SA PROGRESS</span>
+              <span>
+                {hoveredNet !== null
+                  ? `NET #${hoveredNet} · ${(timing.netDelays[hoveredNet] ?? 0).toFixed(2)} ps`
+                  : timing.criticalNetIndex >= 0
+                    ? `CRITICAL NET #${timing.criticalNetIndex} · ${timing.worstDelayPs.toFixed(1)} ps`
+                    : 'SA PROGRESS'}
+              </span>
               <input
                 aria-label="SA iteration"
                 type="range"

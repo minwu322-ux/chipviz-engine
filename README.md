@@ -1,42 +1,28 @@
-# ChipViz-Engine
+# ChipViz Engine
 
-A browser based physical design teaching studio with deterministic simulated annealing floorplanning, standard cell row legalization, multi layer A* routing, Elmore delay estimates, and Gauss Seidel IR drop analysis. The presets are synthetic ISPD inspired workloads, not official benchmark files or production signoff results.
+![CI](https://github.com/minwu322-ux/chipviz-engine/actions/workflows/ci.yml/badge.svg)
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
+
+Interactive browser-based **VLSI physical design studio** implementing slicing-tree simulated-annealing floorplanning, row legalization placement, multi-layer A* maze routing with congestion negotiation, Gauss–Seidel IR-drop analysis, Elmore critical-path timing, and DEF 5.8 export.
+
+## Features
+
+- **Floorplanning (`floorplan.ts`)**: Slicing-tree simulated annealing across 5 benchmark presets (`tiny`, `medium`, `large`, `ai-tensor-soc`, `low-power-mcu`) with live convergence sparkline (cost, HPWL, temperature).
+- **Placement (`placement.ts`)**: Standard-cell legalization with overlap checking.
+- **Multi-Layer A* Router (`router.ts`)**: 3-layer Manhattan routing (`Metal1` cyan, `Metal2` amber, `Metal3` violet) with vias, congestion heat map, and tunable **Congestion Weight** slider.
+- **Timing & Power (`timingPower.ts`)**: Gauss–Seidel IR-drop grid solver, Elmore delay critical-path analyzer (`analyzeCriticalPaths`, accounting for via resistance/capacitance) with toggleable crimson **Critical Path** overlay and live hovered-net inspector pill.
+- **DEF 5.8 Export**: One-click `Export DEF` generates downloadable `DIEAREA` + `COMPONENTS` layout files.
+- **Die Canvas Controls**: Toggleable layers, mouse wheel / button zoom (`−` / `100%` / `+`), dark/light theme.
 
 ## Quickstart
 
-- Node.js 22 and npm
-- `npm install --no-audit --no-fund`
-- `npm run dev` and open the local Vite address
-- `npm run typecheck`, `npm test`, and `npm run build`
-
-Choose Tiny, Medium, Large, AI Tensor SoC, or Low Power MCU in the studio. The larger presets model SRAM macro banks and a peripheral rich MCU workload. Use the layer switches, route hover, zoom controls or mouse wheel, and theme button to inspect the die canvas.
-
-## Physical design flow
-
-```mermaid
-flowchart LR
-  RTL[RTL and constraints] --> SYN[Synthesis abstraction]
-  SYN --> FP[Macro floorplanning\nSimulated annealing]
-  FP --> PLC[Standard cell placement\nRow and site legalization]
-  PLC --> RT[Multi layer A* routing\nRip up and reroute]
-  RT --> STA[Elmore delay estimate]
-  RT --> IR[Gauss Seidel IR drop]
-  STA --> VIEW[Interactive die canvas]
-  IR --> VIEW
-  FP --> VIEW
-  PLC --> VIEW
+```bash
+npm install
+npm run dev       # Launch physical design studio
+npm test          # Vitest suite (82 tests)
+npm run build     # TypeScript check + zero-warning production build
 ```
 
-## Architecture
+## Scope & Honest Boundaries
 
-```text
-src/core/       deterministic, Node testable engines
-  floorplan.ts  macro packing, annealing, HPWL, cost and temperature history
-  placement.ts  row/site legalization and overlap checks
-  router.ts     multi layer A*, negotiated congestion routing
-  timingPower.ts Elmore estimate and iterative IR drop solver
-src/web/        React visualization and studio presentation
-src/main.tsx    browser entry point
-```
-
-The core contains no DOM or network dependencies. See [ARCHITECTURE.md](ARCHITECTURE.md) for modeling assumptions. These algorithms are educational abstractions and do not replace commercial place and route, extraction, or signoff tools.
+- Compact browser-scale physical design engine for visualization and algorithmic study — not a replacement for industrial sign-off place-and-route suites.
