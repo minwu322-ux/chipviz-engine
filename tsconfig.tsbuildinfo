@@ -1,0 +1,1 @@
+{"root":["./src/main.tsx","./src/core/core.test.ts","./src/core/expanded.test.ts","./src/core/floorplan.ts","./src/core/placement.ts","./src/core/router.ts","./src/core/timingpower.ts","./src/web/app.tsx","./vite.config.ts","./vitest.config.ts"],"version":"5.8.3"}
