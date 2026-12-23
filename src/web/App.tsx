@@ -94,17 +94,20 @@ export function App(): React.JSX.Element {
     URL.revokeObjectURL(url);
     setExportStatus(`Exported ${result.macros.length + cells.length} components`);
   };
-  const ir = useMemo(
-    () =>
-      solveIRDrop(
-        12,
-        10,
-        Array.from({ length: 10 }, (_, y) =>
-          Array.from({ length: 12 }, (_, x) => (x > 3 && x < 9 && y > 2 && y < 8 ? 0.3 : 0)),
-        ),
-      ),
-    [],
-  );
+  const ir = useMemo(() => {
+    const gw = 12;
+    const gh = 10;
+    const grid = Array.from({ length: gh }, () => Array<number>(gw).fill(0.02));
+    const maxW = Math.max(1, result.width);
+    const maxH = Math.max(1, result.height);
+    for (const m of result.macros) {
+      const cx = Math.min(gw - 1, Math.max(0, Math.floor(((m.x + m.width / 2) / maxW) * gw)));
+      const cy = Math.min(gh - 1, Math.max(0, Math.floor(((m.y + m.height / 2) / maxH) * gh)));
+      const density = Math.min(0.45, 0.08 + (m.width * m.height) / Math.max(1, result.area) * 1.4);
+      grid[cy]![cx] = Math.min(0.6, grid[cy]![cx]! + density);
+    }
+    return solveIRDrop(gw, gh, grid);
+  }, [result]);
   const toggle = (layer: Layer): void =>
     setActive((previous) => {
       const next = new Set(previous);
@@ -309,9 +312,6 @@ export function App(): React.JSX.Element {
                   <i className="legend-wire" style={{ background: '#a78bfa' }} />
                   M3
                 </span>
-                <button className="icon-button" style={{ padding: '2px 7px', fontSize: 11 }} onClick={() => setZoom((z) => Math.max(0.6, +(z - 0.15).toFixed(2)))}>−</button>
-                <button className="icon-button" style={{ padding: '2px 7px', fontSize: 11 }} onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); }}>{Math.round(zoom * 100)}%</button>
-                <button className="icon-button" style={{ padding: '2px 7px', fontSize: 11 }} onClick={() => setZoom((z) => Math.min(2, +(z + 0.15).toFixed(2)))}>+</button>
               </div>
             </div>
             <div
@@ -337,8 +337,15 @@ export function App(): React.JSX.Element {
                 >
                   +
                 </button>
-                <button className="icon-button" aria-label="Reset zoom" onClick={() => setZoom(1)}>
-                  1:1
+                <button
+                  className="icon-button"
+                  aria-label="Reset zoom"
+                  onClick={() => {
+                    setZoom(1);
+                    setPan({ x: 0, y: 0 });
+                  }}
+                >
+                  {Math.round(zoom * 100)}%
                 </button>
               </div>
               <svg
@@ -346,9 +353,10 @@ export function App(): React.JSX.Element {
                 style={{
                   transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
                   touchAction: 'none',
+                  cursor: 'grab',
                 }}
                 onPointerMove={(event) => {
-                  if (event.buttons === 1 && event.shiftKey)
+                  if (event.buttons === 1)
                     setPan((value) => ({
                       x: value.x + event.movementX,
                       y: value.y + event.movementY,
