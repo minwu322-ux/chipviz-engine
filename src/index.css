@@ -1,9 +1,42 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
-:root { font-family: Inter, ui-sans-serif, system-ui, sans-serif; color-scheme: dark; --bg:#090d16; --surface:#101722; --surface-2:#172231; --border:#273445; --text:#e8eef7; --muted:#8b9bad; --accent:#39d5bd; }
-:root[data-theme="light"] { color-scheme:light; --bg:#f3f6fa; --surface:#fff; --surface-2:#eaf0f6; --border:#d4deea; --text:#182536; --muted:#63758a; --accent:#087f75; }
-* { box-sizing:border-box; }
-body { margin:0; background:var(--bg); color:var(--text); }
-button,select { font:inherit; }
-button { cursor:pointer; }
-.tabular-nums { font-variant-numeric:tabular-nums; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  color-scheme: dark;
+  --bg: #090d16;
+  --surface: #101722;
+  --surface-2: #172231;
+  --border: #273445;
+  --text: #e8eef7;
+  --muted: #8b9bad;
+  --accent: #39d5bd;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f3f6fa;
+  --surface: #fff;
+  --surface-2: #eaf0f6;
+  --border: #d4deea;
+  --text: #182536;
+  --muted: #63758a;
+  --accent: #087f75;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+button,
+select {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
