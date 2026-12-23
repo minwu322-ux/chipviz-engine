@@ -464,7 +464,7 @@ footer span {
     grid-template-columns: 1fr;
   }
 }
-.@media (max-width:650px) {
+@media (max-width:650px) {
   .top {
     padding: 0 15px;
   }

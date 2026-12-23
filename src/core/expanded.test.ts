@@ -146,3 +146,41 @@ describe('expanded deterministic invariants', () => {
     },
   );
 });
+
+describe('critical-path timing and DEF export', () => {
+  it('identifies the longest / via-heavy route as the critical path', async () => {
+    const { analyzeCriticalPaths } = await import('./timingPower');
+    const report = analyzeCriticalPaths([
+      [
+        { x: 0, y: 0, layer: 0 },
+        { x: 2, y: 0, layer: 0 },
+      ],
+      [
+        { x: 0, y: 0, layer: 0 },
+        { x: 10, y: 0, layer: 0 },
+        { x: 10, y: 0, layer: 1 },
+        { x: 10, y: 8, layer: 1 },
+      ],
+    ]);
+    expect(report.criticalNetIndex).toBe(1);
+    expect(report.totalVias).toBe(1);
+    expect(report.worstDelayPs).toBeGreaterThan(report.netDelays[0]!);
+  });
+
+  it('exports valid DEF 5.8 layout text with macros and cells', async () => {
+    const { exportDef } = await import('./timingPower');
+    const def = exportDef(
+      'soc_top',
+      100,
+      80,
+      [{ id: 'M0', x: 5, y: 10, width: 20, height: 15 }],
+      [{ id: 'C1', x: 30, y: 20 }],
+    );
+    expect(def).toContain('VERSION 5.8 ;');
+    expect(def).toContain('DIEAREA ( 0 0 ) ( 100 80 ) ;');
+    expect(def).toContain('COMPONENTS 2 ;');
+    expect(def).toContain('- M0 MACRO_20x15 + FIXED ( 5 10 ) N ;');
+    expect(def).toContain('- C1 STDCELL + PLACED ( 30 20 ) N ;');
+    expect(def).toContain('END DESIGN');
+  });
+});

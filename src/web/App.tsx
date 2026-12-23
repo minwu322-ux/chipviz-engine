@@ -3,7 +3,7 @@ import { Activity, Cpu, Layers3, Moon, Sun, Zap } from 'lucide-react';
 import { presetFloorplan, type PresetName } from '../core/floorplan';
 import { placeCells } from '../core/placement';
 import { routeMany, type Point } from '../core/router';
-import { solveIRDrop } from '../core/timingPower';
+import { analyzeCriticalPaths, exportDef, solveIRDrop } from '../core/timingPower';
 
 const layers = [
   'Macros',
@@ -41,6 +41,9 @@ export function App(): React.JSX.Element {
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [hoveredNet, setHoveredNet] = useState<number | null>(null);
+  const [congestionWeight, setCongestionWeight] = useState<number>(1.8);
+  const [showCritical, setShowCritical] = useState<boolean>(true);
+  const [exportStatus, setExportStatus] = useState<string>('');
   const result = useMemo(() => presetFloorplan(preset, step), [preset, step]);
   const cells = useMemo(
     () =>
@@ -75,10 +78,22 @@ export function App(): React.JSX.Element {
     });
     return routeMany(
       nets,
-      { width: gridWidth, height: gridHeight, layers: 3, viaCost: 2.5, congestionWeight: 1.8 },
+      { width: gridWidth, height: gridHeight, layers: 3, viaCost: 2.5, congestionWeight },
       3,
     );
-  }, [result]);
+  }, [result, congestionWeight]);
+  const timing = useMemo(() => analyzeCriticalPaths(routing.routes), [routing.routes]);
+  const handleExportDef = (): void => {
+    const defText = exportDef(`chipviz_${preset}`, result.width, result.height, result.macros, cells);
+    const blob = new Blob([defText], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `chipviz-${preset}.def`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setExportStatus(`Exported ${result.macros.length + cells.length} components`);
+  };
   const ir = useMemo(
     () =>
       solveIRDrop(
@@ -172,6 +187,30 @@ export function App(): React.JSX.Element {
             >
               <Activity size={16} /> Advance optimization
             </button>
+            <label className="field-label slider-label" htmlFor="cong-weight">
+              <span>Congestion weight</span>
+              <span className="tabular-nums">{congestionWeight.toFixed(1)}</span>
+            </label>
+            <input
+              id="cong-weight"
+              type="range"
+              min="0.5"
+              max="4.0"
+              step="0.1"
+              value={congestionWeight}
+              onChange={(event) => setCongestionWeight(Number(event.target.value))}
+            />
+            <button className="layer" onClick={() => setShowCritical((v) => !v)}>
+              <span className="swatch" style={{ background: '#fb7185' }} />
+              Critical Path
+              <span className={`check ${showCritical ? 'checked' : ''}`}>
+                {showCritical ? '✓' : ''}
+              </span>
+            </button>
+            <button className="layer" onClick={handleExportDef}>
+              Export DEF
+            </button>
+            {exportStatus && <div className="eyebrow" style={{ marginTop: 4 }}>{exportStatus}</div>}
           </section>
           <section>
             <div className="eyebrow">CANVAS LAYERS</div>
@@ -235,6 +274,11 @@ export function App(): React.JSX.Element {
               trend="slicing-tree blocks"
             />
             <Metric label="IR DROP MAX" value={`${maxDrop.toFixed(3)} V`} trend="grid estimate" />
+            <Metric
+              label="WORST ELMORE"
+              value={`${timing.worstDelayPs.toFixed(1)} ps`}
+              trend={`${timing.totalVias} vias`}
+            />
           </div>
           <div className="canvas-card">
             <div className="canvas-head">
@@ -360,15 +404,27 @@ export function App(): React.JSX.Element {
                               points={segment.map(toCanvas).join(' ')}
                               fill="none"
                               stroke={
-                                hoveredNet === null || hoveredNet === routeIndex
-                                  ? '#45c4cc'
-                                  : '#64748b'
+                                showCritical && routeIndex === timing.criticalNetIndex
+                                  ? '#fb7185'
+                                  : hoveredNet === null || hoveredNet === routeIndex
+                                    ? '#45c4cc'
+                                    : '#64748b'
                               }
                               strokeOpacity={
-                                hoveredNet === null || hoveredNet === routeIndex ? '.88' : '.18'
+                                showCritical && routeIndex === timing.criticalNetIndex
+                                  ? '1'
+                                  : hoveredNet === null || hoveredNet === routeIndex
+                                    ? '.88'
+                                    : '.18'
                               }
                               strokeWidth={
-                                hoveredNet === routeIndex ? 2.8 : layer === 0 ? 1.2 : 1.6
+                                showCritical && routeIndex === timing.criticalNetIndex
+                                  ? 3.2
+                                  : hoveredNet === routeIndex
+                                    ? 2.8
+                                    : layer === 0
+                                      ? 1.2
+                                      : 1.6
                               }
                               strokeLinejoin="round"
                               strokeLinecap="round"
